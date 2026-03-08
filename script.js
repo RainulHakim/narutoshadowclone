@@ -38,7 +38,7 @@ function normalizeHand(lm) {
 }
 
 //change the threshold number to your preferance! 
-function predictGesture(right, left, threshold = 0.999) {
+function predictGesture(right, left, threshold = 0.97) {
   if (!gestureModel || !right || !left) return false;
 
   const input = tf.tensor2d([

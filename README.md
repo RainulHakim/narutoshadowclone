@@ -1,75 +1,86 @@
-# Naruto Shadow Clone
+# Naruto Shadow Clone Jutsu
 
-A browser-based app that uses your webcam, hand tracking, and a custom-trained gesture model to trigger Naruto shadow clone effect in real time.
+A browser-based real-time gesture recognition app — perform a custom hand sign in front of your webcam and watch shadow clones of yourself appear with smoke effects. Built entirely in-browser, no backend, no installs.
 
-> **⚠️ Important:**
-> 
-> - The trained hand sign dataset and model files are **not included** in this repository. I encourage you to use `trainer.html` to train the model yourself! See instructions below or in this video: 
-> - **Browser:** Chrome recommended (may glitch on Safari).
-> - **Webcam**: A webcam is required
-
-## Note:
-
-- Yes, it’s an ML project in JS and not Python :P hehe
-- I am not a MLE or Data Scientist. My goal was to make it exist, not to make it optimal (this can be done by you!)
-- I used a simple neural network in my version (see `trainer.js`). For those who wish to get better performance, I encourage you to mess around with the topology of the model or even try new models entirely
-
-## Files Included
-
-| File | Description |
-| --- | --- |
-| `index.html` | Main app: webcam feed with clone jutsu |
-| `script.js` | Clone rendering, gesture detection, smoke effects |
-| `styles.css` | Styling for the main page |
-| `trainer.html` | UI for recording hand sign samples and training the model |
-| `trainer.js` | Training logic and model definition: captures hand landmarks and exports the model |
-| `trainer.css` | Styling for the trainer page |
-| `assets/` | Smoke sprites and overlay button images |
+---
 
 ## How It Works
 
-1. **MediaPipe Holistic** tracks your hand landmarks through the webcam
-2. **MediaPipe Selfie Segmentation** isolates your body from the background
-3. A neural network **TensorFlow.js model** (trained by you) recognizes a specific two-hand gesture.
-4. When the gesture is detected with high confidence, shadow clones spawn with smoke effects
+The app runs a full ML pipeline in the browser using three things working together:
 
-## Getting Started
+**1. Hand landmark tracking (MediaPipe Holistic)**
+Every frame from your webcam gets sent through MediaPipe Holistic, which returns 21 landmark points per hand — fingertips, knuckles, wrist — with x/y/z coordinates. That's 126 numbers total representing both hands.
 
-### 1. Start up your local server
+**2. Gesture classification (TensorFlow.js)**
+Those 126 numbers go into a small neural network that outputs a single probability: *"how likely is this the clone sign?"* I trained this model myself using the trainer page — recording samples of my chosen hand sign and negative samples (random hand positions). The model runs fully in-browser.
 
-1. Ensure you have [Node.js](https://nodejs.org/en) installed as we will being `npx` to serve the project locally (required as using our webcam). 
-2. From the root of the repo, run `npx serve -p <CHOOSE A PORT>` to start a local server (e.g., `npx serve -p 3000` will serve the project at `http://localhost:3000/` if port 3000 is available). The following steps will assume port 3000 is used.
-3. To navigate to each HTML file/page, add it after the link 
-    1. trainer.html —> `http://localhost:3000/trainer`
-    2. index.html —> `http://localhost:3000/index` (or just `http://localhost:3000` )
+**3. Body cutout + clone rendering (MediaPipe Selfie Segmentation + Canvas)**
+When the gesture is detected, MediaPipe Selfie Segmentation cuts out my body silhouette from the background. That silhouette gets drawn multiple times at different positions and scales using the HTML Canvas API, with smoke sprite animations layered on top.
 
-### 2. Train Your Gesture Model
+---
 
-1. In Chrome, navigate to the trainer page (ex. `http://localhost:3000/trainer`) 
-2. Record samples of your chosen hand sign (both hands visible)
-3. Record negative samples (random hand positions, edge cases)
-4. Click train → this generates `gesture-model.json` and `gesture-model.weights.bin`
-5. Place the exported files in the project root (same folder as the main app)
+## A Few Decisions Worth Noting
 
-### 3. Run the App
+**Why normalize landmarks?**
+Raw coordinates change based on how close your hand is to the camera. By subtracting the wrist position and scaling by the wrist-to-MCP distance, the model learns the *shape* of the gesture regardless of hand size or distance.
 
-1. In Chrome, navigate to the home/index page (ex. `http://localhost:3000/`) 
-2. Allow camera access
-3. Perform your trained hand sign and your clones will appear!
+**Why a neural net instead of heuristics?**
+Hand-coded rules (e.g. "finger X is above finger Y") get brittle fast. A trained model generalizes better and can handle natural variation in how different people form the same sign.
 
-## Customization
+**Why Dropout?**
+Training data is small and personal. Dropout(0.3) prevents the model from memorizing my exact hand positions and helps it generalize.
 
-In `script.js` you can tweak:
+**Why browser-only?**
+Zero latency. No server round-trips, no infra to manage, runs offline. The whole pipeline — tracking, inference, rendering — runs at ~30fps in-browser.
 
-- **Clone positions, sizes, and delay times** in the `customClones` array
-- **Confidence threshold** in the `predictGesture` function (default: `0.999`)
+---
 
-In `trainer.js` you can tweak the model topology and training process. The current implementation was sufficient for my purposes but the model can definitely be optimized. 
+## Stack
 
-## Additional Dependencies
+- **MediaPipe Holistic** — real-time hand + pose landmark detection
+- **MediaPipe Selfie Segmentation** — body silhouette extraction
+- **TensorFlow.js** — in-browser neural network training and inference
+- **HTML Canvas API** — clone and smoke rendering
+- All libraries loaded via CDN, no installation needed
 
-All loaded via the [jsdelivr CDN](https://www.jsdelivr.com/), no installation required:
+---
 
-- TensorFlow.js
-- MediaPipe Holistic
-- MediaPipe Selfie Segmentation
+## Running It
+
+You need Node.js installed (just for the local server — webcam APIs require a secure context).
+
+```bash
+npx serve -p 3000
+```
+
+Then open Chrome and go to:
+- `http://localhost:3000/trainer` — record samples and train your model
+- `http://localhost:3000` — run the main app with your trained model
+
+---
+
+## Training Your Own Gesture
+
+1. Go to `/trainer` in Chrome
+2. Press `1` to record your chosen hand sign (~50+ samples)
+3. Press `2` to record negative samples — random hand positions, edge cases (~50+ samples)
+4. Click **Train Model** and wait for 50 epochs
+5. Click **Save Model** — downloads `gesture-model.json` + `gesture-model.weights.bin`
+6. Move both files into the project root
+7. Go to the main app and perform your sign
+
+The confidence threshold is set at 0.97 in `script.js` — you can tune it up or down depending on how strict you want detection to be.
+
+---
+
+## Files
+
+| File | What it does |
+|------|-------------|
+| `index.html` / `script.js` | Main app — clone rendering, gesture detection, smoke effects |
+| `trainer.html` / `trainer.js` | Record samples, train the model, export it |
+| `assets/` | Smoke sprite frames and overlay button images |
+
+---
+
+Built on top of [nasha-wanich/naruto-shadow-clone-jutsu](https://github.com/nasha-wanich/naruto-shadow-clone-jutsu) — personalized, tuned, and documented.
