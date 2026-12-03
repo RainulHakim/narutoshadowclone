@@ -6,7 +6,7 @@ const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
 const holistic = new Holistic({
-  locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/holistic/${f}`
+  locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/${f}`
 });
 holistic.setOptions({ modelComplexity: 1, smoothLandmarks: true });
 
@@ -300,7 +300,7 @@ document.getElementById("btn-save-model").addEventListener("click", async () => 
     return;
   }
   await model.save("downloads://gesture-model");
-  statusEl.textContent = "Model saved — you'll get gesture-model.json + gesture-model.weights.bin";
+  statusEl.textContent = "Model saved — move gesture-model.json + gesture-model.weights.bin into model/";
 });
 
 document.getElementById("btn-clear-data").addEventListener("click", () => {

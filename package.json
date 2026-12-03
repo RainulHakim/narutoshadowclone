@@ -1,0 +1,12 @@
+{
+  "name": "naruto-shadow-clone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time hand-sign recognition in the browser with TensorFlow.js and MediaPipe.",
+  "scripts": {
+    "start": "serve -l 3000 ."
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}

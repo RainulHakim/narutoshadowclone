@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+# Your own trained model and recorded samples
+model/gesture-model.json
+model/gesture-model.weights.bin
+gesture-data.json

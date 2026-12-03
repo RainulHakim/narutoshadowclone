@@ -54,16 +54,17 @@ Zero latency. No server round-trips, no infra to manage, runs offline. The whole
 - **MediaPipe Selfie Segmentation** — body silhouette extraction
 - **TensorFlow.js** — in-browser neural network training and inference
 - **HTML Canvas API** — clone and smoke rendering
-- All libraries loaded via CDN, no installation needed
+- All libraries loaded from jsDelivr, **pinned to exact versions** so the MediaPipe loaders and their WASM files always match
 
 ---
 
 ## Running It
 
-You need Node.js installed (just for the local server — webcam APIs require a secure context).
+You need Node.js installed, just for the local server (webcam APIs need a secure context such as `localhost`).
 
 ```bash
-npx serve -p 3000
+npm install
+npm start          # serves the project on http://localhost:3000
 ```
 
 Then open Chrome and go to:
@@ -79,10 +80,10 @@ Then open Chrome and go to:
 3. Press `2` to record negative samples — random hand positions, edge cases (~50+ samples)
 4. Click **Train Model** and wait for 50 epochs
 5. Click **Save Model** — downloads `gesture-model.json` + `gesture-model.weights.bin`
-6. Move both files into the project root
+6. Move both files into the [`model/`](model) folder
 7. Go to the main app and perform your sign
 
-The confidence threshold is set at 0.97 in `script.js` — you can tune it up or down depending on how strict you want detection to be.
+The confidence threshold is set at 0.97 in `js/app.js` — you can tune it up or down depending on how strict you want detection to be.
 
 ---
 
@@ -90,8 +91,9 @@ The confidence threshold is set at 0.97 in `script.js` — you can tune it up or
 
 | File | What it does |
 |------|-------------|
-| `index.html` / `script.js` | Main app — clone rendering, gesture detection, smoke effects |
-| `trainer.html` / `trainer.js` | Record samples, train the model, export it |
+| `index.html` / `js/app.js` / `css/main.css` | Main app: gesture detection, clone rendering, smoke effects |
+| `trainer.html` / `js/trainer.js` / `css/trainer.css` | Record samples, train the model, export it |
+| `model/` | Your trained model goes here (git-ignored) |
 | `assets/` | Smoke sprite frames and overlay button images |
 | `docs/` | README images |
 
