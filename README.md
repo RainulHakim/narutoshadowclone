@@ -1,6 +1,19 @@
+<div align="center">
+
 # Naruto Shadow Clone Jutsu
 
-A browser-based real-time gesture recognition app — perform a custom hand sign in front of your webcam and watch shadow clones of yourself appear with smoke effects. Built entirely in-browser, no backend, no installs.
+**Real-time hand-sign recognition in the browser. Make the shadow clone sign at your webcam and clones of you appear in a puff of smoke.**
+
+![JavaScript](https://img.shields.io/badge/JavaScript-ES2020-F7DF1E?logo=javascript&logoColor=black)
+![TensorFlow.js](https://img.shields.io/badge/TensorFlow.js-in--browser%20training-FF6F00?logo=tensorflow&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-Holistic%20%2B%20Segmentation-0097A7?logo=google&logoColor=white)
+![No backend](https://img.shields.io/badge/backend-none-lightgrey)
+
+<img src="docs/demo.jpeg" alt="Shadow clones appearing after the hand sign is detected" width="720">
+
+**~30 fps · fully client-side · custom-trained gesture classifier**
+
+</div>
 
 ---
 
@@ -80,6 +93,7 @@ The confidence threshold is set at 0.97 in `script.js` — you can tune it up or
 | `index.html` / `script.js` | Main app — clone rendering, gesture detection, smoke effects |
 | `trainer.html` / `trainer.js` | Record samples, train the model, export it |
 | `assets/` | Smoke sprite frames and overlay button images |
+| `docs/` | README images |
 
 ---
 
